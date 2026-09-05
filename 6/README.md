@@ -1,5 +1,8 @@
 # Инструкция
 
-Установка нужных библиотек: `poetry install`.
+Подробности о тестовом PostgreSQL-контейнере — в общем `README.md` набора заданий.
 
-Проверка кода: `poetry run pytest` или `make test`.
+Установка зависимостей: `uv sync`.
+
+Проверка кода: `uv run pytest` или `make test`.
+

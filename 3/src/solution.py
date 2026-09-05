@@ -1,12 +1,5 @@
-from sqlalchemy import create_engine, Column, Integer, String
-from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy.orm import sessionmaker
-import os
-from dotenv import load_dotenv
-
-
-load_dotenv()
-engine = create_engine(os.environ["DATABASE_URL"])
+from sqlalchemy import Integer, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 
 class Base(DeclarativeBase):
@@ -15,16 +8,15 @@ class Base(DeclarativeBase):
 
 class Book(Base):
     __tablename__ = "books"
-    id = Column(Integer, primary_key=True)
-    title = Column(String, nullable=False)
-    author = Column(String, nullable=False)
-    published_year = Column(Integer, nullable=False)
 
-
-Base.metadata.drop_all(engine)
-Base.metadata.create_all(engine)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    author: Mapped[str] = mapped_column(String, nullable=False)
+    published_year: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
 # BEGIN (write your solution here)
+# BEGIN (write your solution here)
 
 # END
+

@@ -1,31 +1,29 @@
-import pytest_asyncio
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from dotenv import load_dotenv
 import os
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+
+import pytest_asyncio
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
+
 from models import Base
 
-load_dotenv()
-
-DATABASE_URL = os.getenv("DATABASE_URL")
-
-engine = create_async_engine(DATABASE_URL, future=True, poolclass=NullPool)
-session_maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-
-
-async def init_db():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-        await conn.run_sync(Base.metadata.create_all)
+DATABASE_URL = os.getenv(
+    "SQLALCHEMY_TASKS_DATABASE_URL",
+    "postgresql+asyncpg://sqlalchemy_user:sqlalchemy_password@127.0.0.1:5432/sqlalchemy_db",
+)
+engine = create_async_engine(DATABASE_URL, poolclass=NullPool)
+Session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
 @pytest_asyncio.fixture(scope="module", autouse=True)
 async def initialize_database():
-    await init_db()
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.drop_all)
+        await connection.run_sync(Base.metadata.create_all)
+    yield
+    await engine.dispose()
 
 
-@pytest_asyncio.fixture(scope="function")
+@pytest_asyncio.fixture
 async def async_session():
-    async with session_maker() as session:
+    async with Session() as session:
         yield session
